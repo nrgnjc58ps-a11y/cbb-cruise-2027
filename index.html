@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cruise Setlist Requests</title>
+<meta name="description" content="Climax Blues Band is sailing with you, 16 to 20 March 2027. Vote for the songs you want to hear.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Climax Blues Band is sailing with you">
+<meta property="og:description" content="Vote for the songs you want to hear on the cruise, 16 to 20 March 2027.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,900;1,9..144,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout idea: one narrow column. A paper boarding pass is the single bold element; everything else stays quiet on deep navy. */
+  --ink: #0A1A2A;
+  --deep: #10283D;
+  --line: #2A4760;
+  --paper: #EFF4F1;
+  --muted: #A3B8C6;
+  --brass: #F5A83B;
+  --foam: #6FD3C3;
+  --alert: #FF9C8C;
+  --pass-muted: #4A6479;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.wrap { width: 100%; max-width: 44rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+.topbar {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); padding: 0.25rem 0 1.25rem;
+}
+
+/* Boarding pass */
+.pass { position: relative; background: var(--paper); color: var(--ink); border-radius: 1.1rem; }
+.pass__main { padding: 1.5rem 1.4rem 1.75rem; border-top: 0.6rem solid var(--brass); border-radius: 1.1rem 1.1rem 0 0; }
+.pass__head {
+  display: flex; justify-content: space-between; gap: 1rem;
+  font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pass-muted);
+}
+h1 {
+  font-family: var(--display); font-weight: 900; font-size: clamp(2.3rem, 10vw, 3.7rem);
+  line-height: 1.02; letter-spacing: -0.02em; margin: 1rem 0 0.9rem; text-wrap: balance;
+}
+.lede { margin: 0; max-width: 34rem; color: #1F3A52; }
+.pass__stub {
+  position: relative; border-top: 2px dashed #B7C8D1; padding: 1.1rem 1.4rem 1.3rem;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.9rem 1rem;
+}
+.pass__stub::before, .pass__stub::after {
+  content: ""; position: absolute; top: -0.7rem; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--ink);
+}
+.pass__stub::before { left: -0.7rem; }
+.pass__stub::after { right: -0.7rem; }
+.fact dt { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pass-muted); }
+.fact dd { margin: 0.1rem 0 0; font-weight: 700; font-size: 1rem; }
+dl.facts { display: contents; margin: 0; }
+
+/* Request card */
+.card { margin-top: 1.5rem; background: var(--deep); border: 1px solid var(--line); border-radius: 1.1rem; padding: 1.4rem 1.2rem 1.5rem; }
+.card h2 { font-family: var(--display); font-weight: 700; font-size: 1.6rem; line-height: 1.15; margin: 0 0 0.35rem; text-wrap: balance; }
+.card > p.sub { margin: 0 0 1.4rem; color: var(--muted); }
+
+fieldset { border: 0; margin: 0 0 1.6rem; padding: 0; min-width: 0; }
+legend { padding: 0; font-weight: 700; font-size: 1.05rem; margin-bottom: 0.2rem; }
+.hint { color: var(--muted); font-size: 0.92rem; margin: 0 0 0.7rem; }
+.counter { font-family: var(--mono); font-size: 0.78rem; color: var(--brass); letter-spacing: 0.04em; }
+
+.chips { display: grid; grid-template-columns: 1fr; gap: 0.55rem; }
+@media (min-width: 30rem) { .chips--songs { grid-template-columns: 1fr 1fr; } }
+.chip { position: relative; display: block; cursor: pointer; }
+.chip input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer;
+}
+.chip__body {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+  min-height: 3.25rem; padding: 0.55rem 0.9rem; border: 1.5px solid var(--line); border-radius: 0.8rem; background: var(--ink);
+  font-weight: 600;
+}
+.chip__tag { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.chip--song .chip__tag::before { content: "vote"; }
+.chip input:checked + .chip__body { border-color: var(--brass); background: rgba(245, 168, 59, 0.13); }
+.chip--song input:checked + .chip__body .chip__tag { color: var(--brass); }
+.chip--song input:checked + .chip__body .chip__tag::before { content: "stamped"; }
+.chip input:disabled + .chip__body { opacity: 0.45; cursor: not-allowed; }
+.chip input:focus-visible + .chip__body { outline: 3px solid var(--foam); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .chip input:checked + .chip__body { animation: stamp 0.18s ease-out; }
+  @keyframes stamp { from { transform: scale(1.035); } to { transform: scale(1); } }
+}
+
+label.field { display: block; font-weight: 600; margin-bottom: 0.9rem; }
+label.field > span.opt { font-weight: 400; color: var(--muted); }
+input[type="text"], input[type="email"], textarea {
+  display: block; width: 100%; margin-top: 0.35rem; min-height: 3.1rem; padding: 0.65rem 0.85rem;
+  background: var(--ink); color: var(--paper); border: 1.5px solid var(--line); border-radius: 0.8rem;
+  font: inherit; font-weight: 400;
+}
+textarea { min-height: 6.5rem; resize: vertical; }
+input::placeholder, textarea::placeholder { color: #6F879A; }
+input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--foam); outline-offset: 2px; }
+.two { display: grid; gap: 0 0.9rem; grid-template-columns: 1fr; }
+@media (min-width: 30rem) { .two { grid-template-columns: 1fr 1fr; } }
+
+.consent { display: flex; gap: 0.7rem; align-items: flex-start; font-weight: 400; margin: 0.2rem 0 0; }
+.consent input { flex: none; width: 1.4rem; height: 1.4rem; margin: 0.15rem 0 0; accent-color: var(--brass); }
+
+.error { display: block; margin: 0.4rem 0 0; color: var(--alert); font-size: 0.93rem; font-weight: 600; }
+.error[hidden] { display: none; }
+[aria-invalid="true"] { border-color: var(--alert) !important; }
+
+.send {
+  display: block; width: 100%; min-height: 3.4rem; border: 0; border-radius: 0.9rem; cursor: pointer;
+  background: var(--brass); color: var(--ink); font: inherit; font-weight: 700; font-size: 1.1rem;
+}
+.send:hover { background: #FFB955; }
+.send:disabled { opacity: 0.6; cursor: progress; }
+.status { margin: 0.9rem 0 0; font-weight: 600; min-height: 1.4em; }
+.status.is-error { color: var(--alert); }
+.fine { color: var(--muted); font-size: 0.9rem; margin: 1rem 0 0; }
+details { margin-top: 0.9rem; color: var(--muted); font-size: 0.92rem; }
+summary { cursor: pointer; font-weight: 600; color: var(--paper); }
+details p { margin: 0.5rem 0 0; }
+
+.thanks h2 { margin-bottom: 0.6rem; }
+.thanks ul { margin: 0.4rem 0 1.2rem; padding-left: 1.2rem; }
+.thanks .again { background: transparent; color: var(--paper); border: 1.5px solid var(--line); }
+.thanks .again:hover { border-color: var(--brass); background: transparent; }
+
+.how { margin-top: 2rem; display: grid; gap: 1rem; padding: 0; list-style: none; counter-reset: step; }
+.how li { counter-increment: step; display: grid; grid-template-columns: 2.2rem 1fr; gap: 0.2rem 0.8rem; }
+.how li::before { content: counter(step); font-family: var(--mono); font-weight: 500; color: var(--brass); font-size: 1.1rem; grid-row: span 2; }
+.how strong { font-weight: 700; }
+.how span { color: var(--muted); }
+
+footer { margin-top: 2.4rem; padding-top: 1.2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+noscript p { background: var(--deep); border: 1px solid var(--alert); padding: 1rem; border-radius: 0.8rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><span>Climax Blues Band</span><span>Guests on board only</span></div>
+
+  <header class="pass" aria-labelledby="page-title">
+    <div class="pass__main">
+      <div class="pass__head"><span>Stafford, England</span><span>At sea, March 2027</span></div>
+      <h1 id="page-title">Tell us what to play.</h1>
+      <p class="lede">We are sailing with you. Pick the songs you want to hear and tell us where you are from, and we will build our sets around your answers.</p>
+    </div>
+    <div class="pass__stub">
+      <dl class="facts">
+        <div class="fact"><dt>Embark</dt><dd>Tue 16 Mar 2027</dd></div>
+        <div class="fact"><dt>Disembark</dt><dd>Sat 20 Mar 2027</dd></div>
+        <div class="fact"><dt>Nights at sea</dt><dd>4</dd></div>
+        <div class="fact"><dt>Set times</dt><dd>Posted here once confirmed</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <main>
+    <noscript><p>This form needs JavaScript. Please turn it on, or find the band on board and tell us in person.</p></noscript>
+
+    <section class="card" id="card" aria-labelledby="form-title">
+      <div id="form-view">
+        <h2 id="form-title">Your requests</h2>
+        <p class="sub">Takes about a minute. You can send more than one if you are sailing with friends.</p>
+
+        <form id="request-form" novalidate>
+          <fieldset id="song-fieldset">
+            <legend>1. Which songs do you want to hear?</legend>
+            <p class="hint">Pick up to three. <span class="counter" id="pick-count" aria-live="polite">0 of 3 chosen</span></p>
+            <div class="chips chips--songs" id="song-list"></div>
+            <p class="error" id="err-song-list" hidden></p>
+            <label class="field" style="margin-top:0.9rem" for="writein">Something else? <span class="opt">(optional)</span>
+              <input type="text" id="writein" name="writein" maxlength="120" autocomplete="off" placeholder="A song title, from any of our albums">
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>2. Where are you sailing from?</legend>
+            <p class="hint">We use this to see where our fans are, so we can plan shows near you.</p>
+            <div class="two">
+              <label class="field" for="town">Town or city
+                <input type="text" id="town" name="town" maxlength="80" autocomplete="address-level2" aria-describedby="err-town">
+                <span class="error" id="err-town" hidden></span>
+              </label>
+              <label class="field" for="region">State or country
+                <input type="text" id="region" name="region" maxlength="80" autocomplete="off" aria-describedby="err-region">
+                <span class="error" id="err-region" hidden></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>3. How did you first hear us? <span class="counter">(optional)</span></legend>
+            <div class="chips" id="heard-list"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>4. If we played near you, how far would you travel? <span class="counter">(optional)</span></legend>
+            <div class="chips" id="travel-list"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>5. A memory of the band? <span class="counter">(optional)</span></legend>
+            <label class="field" for="story" style="margin-bottom:0">
+              <span class="hint" style="display:block;margin:0">A gig, a record, a night you remember.</span>
+              <textarea id="story" name="story" maxlength="500"></textarea>
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>6. Stay in touch <span class="counter">(optional)</span></legend>
+            <p class="hint">Leave this blank if you only want to vote.</p>
+            <label class="field" for="email" style="margin-bottom:0.7rem">Email
+              <input type="email" id="email" name="email" maxlength="120" autocomplete="email" aria-describedby="err-email">
+              <span class="error" id="err-email" hidden></span>
+            </label>
+            <label class="consent" for="consent">
+              <input type="checkbox" id="consent" name="consent" aria-describedby="err-consent">
+              <span>Yes, email me about Climax Blues Band shows near me and the live recordings from this cruise. I can unsubscribe at any time.</span>
+            </label>
+            <p class="error" id="err-consent" hidden></p>
+          </fieldset>
+
+          <div class="hp" aria-hidden="true"><label>Company <input type="text" id="company" name="company" tabindex="-1" autocomplete="off"></label></div>
+
+          <button class="send" type="submit" id="send">Send my requests</button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+          <p class="fine">We cannot promise every song, but the most-voted ones get first call. This page is run by the band, not by the cruise organiser.</p>
+          <details>
+            <summary>How we use your answers</summary>
+            <p id="privacy-text"></p>
+          </details>
+        </form>
+      </div>
+      <div id="thanks-view" class="thanks" hidden></div>
+    </section>
+
+    <ol class="how" aria-label="What happens next">
+      <li><strong>You vote</strong><span>Your answers go straight to the band.</span></li>
+      <li><strong>We build the sets</strong><span>The most-voted songs make the list. We will post the plan here.</span></li>
+      <li><strong>Find us on board</strong><span>Come and say hello after a set and tell us your story.</span></li>
+    </ol>
+  </main>
+
+  <footer>Climax Blues Band. Blues, soul, funk and rock from Stafford, England.</footer>
+</div>
+
+<script>
+/* ---- Edit these before launch ---- */
+const CONFIG = {
+  // 1. Create a free form at formspree.io (or similar), then paste its endpoint here.
+  endpoint: "https://formspree.io/f/YOUR_FORM_ID",
+  // 2. Shown in the privacy note so fans know who to contact. Leave "" to hide it.
+  contactEmail: "",
+  maxPicks: 3,
+  // 3. Replace with the songs you will actually play.
+  songs: [
+    "Couldn't Get It Right",
+    "I Love You",
+    "Gotta Have More Love",
+    "Using the Power",
+    "Mistress Moonshine",
+    "Makin' Love"
+  ],
+  heard: [
+    "On the radio",
+    "Couldn't Get It Right, in the charts",
+    "Saw you live",
+    "A friend or family member",
+    "A playlist or streaming",
+    "Something else"
+  ],
+  travel: [
+    "Up to an hour",
+    "One to three hours",
+    "I would make a trip of it",
+    "Not sure"
+  ]
+};
+/* ---------------------------------- */
+
+(function () {
+  "use strict";
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var form = $("#request-form");
+  var songList = $("#song-list");
+  var statusEl = $("#status");
+  var sendBtn = $("#send");
+
+  function buildChips(container, items, type, name) {
+    items.forEach(function (text, i) {
+      var label = document.createElement("label");
+      label.className = "chip" + (name === "song" ? " chip--song" : "");
+      var input = document.createElement("input");
+      input.type = type;
+      input.name = name;
+      input.id = name + "-" + i;
+      input.value = text;
+      var body = document.createElement("span");
+      body.className = "chip__body";
+      var title = document.createElement("span");
+      title.textContent = text;
+      body.appendChild(title);
+      if (name === "song") {
+        var tag = document.createElement("span");
+        tag.className = "chip__tag";
+        tag.setAttribute("aria-hidden", "true");
+        body.appendChild(tag);
+      }
+      label.appendChild(input);
+      label.appendChild(body);
+      container.appendChild(label);
+    });
+  }
+
+  buildChips(songList, CONFIG.songs, "checkbox", "song");
+  buildChips($("#heard-list"), CONFIG.heard, "radio", "heard");
+  buildChips($("#travel-list"), CONFIG.travel, "radio", "travel");
+
+  function checkedSongs() {
+    return Array.prototype.slice.call(songList.querySelectorAll("input:checked")).map(function (b) { return b.value; });
+  }
+  function updatePicks() {
+    var boxes = songList.querySelectorAll("input[type=checkbox]");
+    var n = checkedSongs().length;
+    $("#pick-count").textContent = n + " of " + CONFIG.maxPicks + " chosen";
+    Array.prototype.forEach.call(boxes, function (b) { b.disabled = !b.checked && n >= CONFIG.maxPicks; });
+  }
+  songList.addEventListener("change", updatePicks);
+  updatePicks();
+
+  var privacy = "We use your answers to plan our sets and to see where our fans live. If you tick the box, we also use your email to tell you about shows and recordings, and we keep it until you unsubscribe. We do not sell or share your details. Your answers are stored by our form provider on our behalf.";
+  if (CONFIG.contactEmail) { privacy += " To see or delete your answers, email " + CONFIG.contactEmail + "."; }
+  $("#privacy-text").textContent = privacy;
+
+  function checked(name) {
+    var el = form.querySelector("input[name=" + name + "]:checked");
+    return el ? el.value : "";
+  }
+  function showError(id, msg) {
+    var el = document.getElementById("err-" + id);
+    if (!el) { return; }
+    el.textContent = msg;
+    el.hidden = false;
+    var field = document.getElementById(id);
+    if (field) { field.setAttribute("aria-invalid", "true"); }
+  }
+  function clearErrors() {
+    Array.prototype.forEach.call(form.querySelectorAll(".error"), function (e) { e.hidden = true; e.textContent = ""; });
+    Array.prototype.forEach.call(form.querySelectorAll("[aria-invalid]"), function (e) { e.removeAttribute("aria-invalid"); });
+    setStatus("", false);
+  }
+  function setStatus(msg, isError) {
+    statusEl.textContent = msg;
+    statusEl.className = "status" + (isError ? " is-error" : "");
+  }
+  function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+  function showThanks(picks, writeIn, town) {
+    var view = $("#thanks-view");
+    view.textContent = "";
+    var h = document.createElement("h2");
+    h.textContent = "Thank you" + (town ? ", " + town : "") + ". Your requests are in.";
+    view.appendChild(h);
+    var list = picks.slice();
+    if (writeIn) { list.push(writeIn); }
+    if (list.length) {
+      var p = document.createElement("p");
+      p.textContent = "You asked for:";
+      view.appendChild(p);
+      var ul = document.createElement("ul");
+      list.forEach(function (s) { var li = document.createElement("li"); li.textContent = s; ul.appendChild(li); });
+      view.appendChild(ul);
+    }
+    var p2 = document.createElement("p");
+    p2.textContent = "See you on board, 16 to 20 March. Come and say hello after a set.";
+    view.appendChild(p2);
+    var again = document.createElement("button");
+    again.type = "button";
+    again.className = "send again";
+    again.textContent = "Add another passenger";
+    again.addEventListener("click", function () {
+      form.reset();
+      updatePicks();
+      clearErrors();
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Send my requests";
+      $("#thanks-view").hidden = true;
+      $("#form-view").hidden = false;
+      $("#card").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    view.appendChild(again);
+    $("#form-view").hidden = true;
+    view.hidden = false;
+    $("#card").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    clearErrors();
+
+    var picks = checkedSongs();
+    var writeIn = $("#writein").value.trim();
+    var town = $("#town").value.trim();
+    var region = $("#region").value.trim();
+    var email = $("#email").value.trim();
+    var consent = $("#consent").checked;
+    var problems = [];
+
+    if (!picks.length && !writeIn) { problems.push(["song-list", "Choose at least one song, or type your own request."]); }
+    if (!town) { problems.push(["town", "Tell us your town or city."]); }
+    if (!region) { problems.push(["region", "Tell us your state or country."]); }
+    if (email && !validEmail(email)) { problems.push(["email", "That email address does not look right."]); }
+    else if (email && !consent) { problems.push(["consent", "Tick the box so we can email you, or clear the email field."]); }
+    else if (consent && !email) { problems.push(["email", "Add your email address, or untick the box."]); }
+
+    if (problems.length) {
+      problems.forEach(function (p) { showError(p[0], p[1]); });
+      var first = document.getElementById(problems[0][0]);
+      var target = problems[0][0] === "song-list" ? songList.querySelector("input:not(:disabled)") : first;
+      if (target) { target.focus(); }
+      setStatus("Please fix the highlighted fields.", true);
+      return;
+    }
+
+    if ($("#company").value) { showThanks(picks, writeIn, town); return; } // bot trap
+
+    var connected = CONFIG.endpoint && CONFIG.endpoint.indexOf("YOUR_FORM_ID") === -1;
+    if (!connected) {
+      setStatus("This form is not connected yet, so nothing was sent. The band needs to add the form link before launch.", true);
+      return;
+    }
+
+    var payload = {
+      songs: picks.join("; "),
+      write_in: writeIn,
+      town: town,
+      region_or_country: region,
+      heard_from: checked("heard"),
+      would_travel: checked("travel"),
+      memory: $("#story").value.trim(),
+      email_consent: consent ? "yes" : "no",
+      email: consent ? email : "",
+      submitted_at: new Date().toISOString(),
+      page: "cbb-cruise-2027"
+    };
+
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Sending";
+    fetch(CONFIG.endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      if (!res.ok) { throw new Error("status " + res.status); }
+      showThanks(picks, writeIn, town);
+    }).catch(function () {
+      setStatus("That did not send. Check your connection and try again.", true);
+      sendBtn.disabled = false;
+      sendBtn.textContent = "Send my requests";
+    });
+  });
+})();
+</script>
+</body>
+</html>
